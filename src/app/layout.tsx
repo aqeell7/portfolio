@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Space_Grotesk } from "next/font/google";
+import { Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-sans",
   subsets: ["latin"],
+  axes: ["opsz"],
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const serif = Instrument_Serif({
+  variable: "--font-serif",
   subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
-  title: "Mohammed Aqeel Ahmed | Portfolio",
-  description: "Full-Stack Engineer specialized in MERN, Next.js, and Web3",
+  title: "Mohammed Aqeel Ahmed · Full-stack developer",
+  description:
+    "Full-stack developer in Hyderabad: React, Next.js, Node.js and Python FastAPI, Microsoft Power Platform portals, and LLM features like RAG and agents.",
 };
 
 export default function RootLayout({
@@ -25,15 +28,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${spaceGrotesk.variable} antialiased font-sans`}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange={false}
-        >
+      <body className={`${inter.variable} ${serif.variable}`}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange={false}>
           {children}
         </ThemeProvider>
       </body>
