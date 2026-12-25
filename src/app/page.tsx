@@ -1,4 +1,5 @@
 import { site } from "@/config/site";
+import { companyLogo } from "@/lib/company-logo";
 import { SeaCanvas } from "@/components/home/SeaCanvas";
 import { ThemeToggle } from "@/components/home/ThemeToggle";
 
@@ -21,6 +22,33 @@ const Doc = () => (
     <path d="M7 3h7l5 5v13H7z" />
     <path d="M14 3v5h5M10 13h6M10 17h6" />
   </svg>
+);
+
+// Rounded square beside each company: the real logo if the file exists, otherwise a letter.
+const CompanyLogo = ({ file, letter }: { file: string; letter: string }) => {
+  const src = companyLogo(file);
+  return (
+    <div className={src ? "logo has-img" : "logo"} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {src ? <img src={src} alt="" width={40} height={40} /> : letter}
+    </div>
+  );
+};
+
+// Logo, name, role and dates. Used by both Experience and Education.
+const TimelineRows = ({ rows }: { rows: typeof site.experience }) => (
+  <>
+    {rows.map((e) => (
+      <div className="row" key={e.org}>
+        <CompanyLogo file={e.logoFile} letter={e.logo} />
+        <div className="who">
+          <b>{e.org}</b>
+          <span>{e.role}</span>
+        </div>
+        <div className="when">{e.when}</div>
+      </div>
+    ))}
+  </>
 );
 
 export default function Home() {
@@ -110,18 +138,7 @@ export default function Home() {
         </div>
 
         <h2>Experience</h2>
-        {site.experience.map((e) => (
-          <div className="row" key={e.org}>
-            <div className="logo" aria-hidden="true">
-              {e.logo === "grid" ? <Grid w={1.6} /> : e.logo}
-            </div>
-            <div className="who">
-              <b>{e.org}</b>
-              <span>{e.role}</span>
-            </div>
-            <div className="when">{e.when}</div>
-          </div>
-        ))}
+        <TimelineRows rows={site.experience} />
 
         <h2>Client work</h2>
         {site.clientWork.map((c) => (
@@ -161,6 +178,9 @@ export default function Home() {
             )}
           </div>
         ))}
+
+        <h2>Education</h2>
+        <TimelineRows rows={site.education} />
 
         <h2>Links</h2>
         <div className="links">

@@ -79,6 +79,8 @@ canvas.deep { height: 220px; margin-top: 24px; }
 .row { display: flex; align-items: center; gap: 14px; padding: 11px 0; }
 .logo { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--tile); color: var(--ink); display: grid; place-items: center; font-weight: 600; font-size: 15px; }
 .logo svg { width: 20px; height: 20px; }
+.logo.has-img { background: #fff; padding: 5px; overflow: hidden; }
+.logo.has-img img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
 .who { flex: 1; }
 .who b { display: block; font-weight: 500; color: var(--ink); }
 .who span { color: var(--mute); font-size: 15px; }

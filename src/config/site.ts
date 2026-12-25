@@ -6,58 +6,68 @@ export const site = {
   email: "m.aqeelahmed@outlook.com",
   github: "https://github.com/aqeell7",
   linkedin: "https://www.linkedin.com/in/aqeel-ahmed-b97a97246",
-  resume: "/Aqeel_Ahmed_Resume.pdf",
+  resume: "/Aqeel_Ahmed_FullStack_Dev.pdf",
   now: "Building a release-note agent to go deep on AI agents: tool use, ReAct loops and MCP.",
 
+  // Company logos: put the image in public/logos/ named after logoFile (e.g. dhanutek.png).
+  // Until the file exists, the letter in "logo" is shown.
   experience: [
-    { logo: "D", org: "Dhanutek Soft Solutions", role: "Associate MERN Stack Developer", when: "Apr 2026 – Present" },
-    { logo: "grid", org: "Freelance", role: "Power Platform Developer", when: "Jun 2025 – Mar 2026" },
-    { logo: "M", org: "MLR Institute of Technology", role: "B.Tech, Mechanical Engineering", when: "2020 – 2023" },
+    { logo: "D", logoFile: "dhanutek", org: "Dhanutek Soft Solutions", role: "Associate Full Stack Developer", when: "Apr 2026 – Present" },
+    { logo: "S", logoFile: "skorpios", org: "Skorpios Global", role: "Junior Full Stack Developer", when: "Jan 2024 – Mar 2026" },
+  ],
+
+  education: [
+    { logo: "M", logoFile: "mlrit", org: "MLR Institute of Technology", role: "B.Tech, Mechanical Engineering", when: "2020 – 2023" },
+    { logo: "V", logoFile: "vnrvjiet", org: "VNRVJIET", role: "Diploma, Mechanical Engineering", when: "2017 – 2020" },
   ],
 
   clientWork: [
     {
-      title: "Reservation & payments platform",
+      title: "Sports facility booking & payments",
       sub: "Client platform · FastAPI, Postgres, Stripe",
       stat: "42 → 3",
       statLabel: "queries per call",
       points: [
-        "Rebuilt a legacy Node backend as two async FastAPI services: 50 tables, 288 routes.",
-        "No double bookings: per-resource row locks plus a unique slot constraint.",
-        "Stripe across 5 payment paths with idempotent webhooks; 3,000+ tests.",
+        "Ported booking and payment modules from Node/Prisma to FastAPI on a platform with 50 tables and 288 routes.",
+        "Cut court availability checks from 42 queries to 3, and added row locking to prevent double bookings.",
+        "Stripe Checkout, 3D Secure and refunds, with idempotent webhooks preventing duplicate bookings.",
+        "Tested with pytest and Vitest; shipped via Docker, GitHub Actions and Helm to Azure AKS.",
       ],
       stack: "FastAPI · PostgreSQL · Redis · Stripe · React · Azure AKS",
     },
     {
-      title: "Multi-tenant workforce SaaS",
+      title: "Multi-tenant HR & staffing SaaS",
       sub: "B2B SaaS · Next.js, MySQL, BullMQ",
-      stat: "72",
-      statLabel: "tables per tenant",
+      stat: "1",
+      statLabel: "schema per company",
       points: [
         "Each company gets its own database schema and subdomain.",
-        "A background job creates the schema, runs migrations and seeds 117 permissions.",
+        "New-company setup (database, migrations, roles) is automated with BullMQ.",
+        "Role-based access, timesheets, leave approvals and invoicing, with the UI standardized on Material UI v7.",
       ],
-      stack: "Next.js 15 · MySQL · Drizzle · Redis · BullMQ",
+      stack: "Next.js · Node.js · MySQL · Drizzle · Redis · BullMQ · Material UI",
     },
     {
-      title: "AI-assisted recruiting",
+      title: "AI interview screening platform",
       sub: "Hiring tools · LLM agents, LiteLLM",
       stat: "20–60 s",
       statLabel: "per resume",
       points: [
-        "Resumes become structured profiles with sources and confidence.",
-        "Job descriptions become reviewed interview kits; the agent writes nothing without approval.",
+        "Async resume parsing fills a candidate profile in 20–60 seconds, with confidence scores.",
+        "Job descriptions become scored interview questions, with human approval steps.",
+        "LiteLLM with per-user budgets to control AI spend.",
       ],
-      stack: "LLM agents · LiteLLM · structured outputs",
+      stack: "TypeScript · Python · FastAPI · LiteLLM",
     },
     {
       title: "Multi-organization onboarding portal",
-      sub: "Freelance · Power Pages, Dataverse",
+      sub: "Community network · Power Pages, Dataverse",
       stat: "7",
       statLabel: "organization types",
       points: [
         "Role-gated onboarding with a separate form and access level for each organization type.",
-        "Config-driven profile scoring (81 rules) that staff extend without code.",
+        "Config-driven profile scoring, so staff can add scored fields without code.",
+        "Installable mobile app (PWA) from the same codebase, with automated event invitations, job and message boards, and support tickets.",
       ],
       stack: "Power Pages · Dataverse · Power Automate",
     },
@@ -66,9 +76,9 @@ export const site = {
   projects: [
     {
       title: "Release-Note Agent",
-      text: "Reads code changes and writes release notes. I built the agent loop from scratch, then ReAct, and measured both: ReAct cost 2.8× more.",
-      tag: "In progress",
-      href: "",
+      text: "Reads code changes and writes release notes. I built it four ways (plain loop, ReAct, plan-and-execute, AI SDK) and measured ReAct at 2.8× the cost and 1.7× the time of the plain loop.",
+      tag: "In progress · GitHub ↗",
+      href: "https://github.com/aqeell7/release-note-agent",
     },
     {
       title: "Doc Bot",
