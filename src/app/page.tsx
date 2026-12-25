@@ -1,23 +1,214 @@
-import { Navbar } from "@/components/Navbar";
-import { Hero } from "@/components/Hero";
-import { CurrentlyBuilding } from "@/components/CurrentlyBuilding";
-import { GitHubGraph } from "@/components/GitHubGraph";
-import { ProjectGrid } from "@/components/ProjectGrid";
-import { AboutSection } from "@/components/AboutSection";
-import { Footer } from "@/components/Footer";
+import { site } from "@/config/site";
+import { companyLogo } from "@/lib/company-logo";
+import { SeaCanvas } from "@/components/home/SeaCanvas";
+import { ThemeToggle } from "@/components/home/ThemeToggle";
+
+const Grid = ({ w = 2 }: { w?: number }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} aria-hidden="true">
+    <rect x="4" y="4" width="7" height="7" rx="1.5" />
+    <rect x="13" y="4" width="7" height="7" rx="1.5" />
+    <rect x="4" y="13" width="7" height="7" rx="1.5" />
+    <rect x="13" y="13" width="7" height="7" rx="1.5" />
+  </svg>
+);
+const Mail = ({ w = 2 }: { w?: number }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} aria-hidden="true">
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m4 7 8 6 8-6" />
+  </svg>
+);
+const Doc = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+    <path d="M7 3h7l5 5v13H7z" />
+    <path d="M14 3v5h5M10 13h6M10 17h6" />
+  </svg>
+);
+
+// Rounded square beside each company: the real logo if the file exists, otherwise a letter.
+const CompanyLogo = ({ file, letter }: { file: string; letter: string }) => {
+  const src = companyLogo(file);
+  return (
+    <div className={src ? "logo has-img" : "logo"} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {src ? <img src={src} alt="" width={40} height={40} /> : letter}
+    </div>
+  );
+};
+
+// Logo, name, role and dates. Used by both Experience and Education.
+const TimelineRows = ({ rows }: { rows: typeof site.experience }) => (
+  <>
+    {rows.map((e) => (
+      <div className="row" key={e.org}>
+        <CompanyLogo file={e.logoFile} letter={e.logo} />
+        <div className="who">
+          <b>{e.org}</b>
+          <span>{e.role}</span>
+        </div>
+        <div className="when">{e.when}</div>
+      </div>
+    ))}
+  </>
+);
 
 export default function Home() {
+  const links = [
+    { href: `mailto:${site.email}`, icon: <Mail w={1.6} />, title: "Email", sub: site.email },
+    {
+      href: site.github,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />
+        </svg>
+      ),
+      title: "GitHub",
+      sub: "github.com/aqeell7",
+    },
+    { href: site.linkedin, icon: "in", title: "LinkedIn", sub: "in/aqeel-ahmed" },
+    { href: site.resume, icon: <Doc />, title: "Resume", sub: "PDF, one page" },
+  ];
+
   return (
-    <main className="min-h-screen bg-background relative selection:bg-primary/30 selection:text-primary">
-      <Navbar />
-      <div className="max-w-3xl mx-auto w-full">
-        <Hero />
-        <CurrentlyBuilding />
-        <ProjectGrid />
-        <GitHubGraph />
-        <AboutSection />
-        <Footer />
-      </div>
-    </main>
+    <>
+      <SeaCanvas
+        kind="sky"
+        className="sky"
+        label="Dotted night-sea illustration: a lighthouse on a rock sweeps its beam, the moon glows and reflects on the waves, stars twinkle and a small sailboat crosses"
+      />
+
+      <main className="col">
+        <div className="top">
+          <div>
+            <h1 className="serif">{site.name}</h1>
+            <p>{site.role}</p>
+          </div>
+          <div className="icons">
+            <a className="ib" href={site.resume} aria-label="Download resume">
+              <Doc />
+            </a>
+            <ThemeToggle />
+          </div>
+        </div>
+
+        <div className="intro">
+          <p>
+            I trained as a mechanical engineer and now build software the same way: carefully, from the foundation up.
+            I&apos;m a full-stack developer at{" "}
+            <span className="chip">
+              <b>D</b>Dhanutek
+            </span>
+            , building web products end to end, from databases and payments to the screens people use.
+          </p>
+          <p>
+            I also build{" "}
+            <span className="chip">
+              <Grid />
+              Power Platform
+            </span>{" "}
+            portals and, lately,{" "}
+            <span className="chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />
+              </svg>
+              LLM features
+            </span>
+            . Say hello by{" "}
+            <a className="chip" href={`mailto:${site.email}`}>
+              <Mail />
+              email
+            </a>{" "}
+            or find me on{" "}
+            <a className="chip" href={site.github}>
+              GitHub
+            </a>{" "}
+            and{" "}
+            <a className="chip" href={site.linkedin}>
+              LinkedIn
+            </a>
+            .
+          </p>
+        </div>
+
+        <div className="now">
+          <span className="badge">
+            <i className="pulse" aria-hidden="true" />
+            Now
+          </span>
+          <p>{site.now}</p>
+        </div>
+
+        <h2>Experience</h2>
+        <TimelineRows rows={site.experience} />
+
+        <h2>Client work</h2>
+        {site.clientWork.map((c) => (
+          <details key={c.title}>
+            <summary>
+              <b>
+                {c.title}
+                <small>{c.sub}</small>
+              </b>
+              <span className="n serif">
+                {c.stat}
+                <i>{c.statLabel}</i>
+              </span>
+            </summary>
+            <ul>
+              {c.points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+            <p className="stack">{c.stack}</p>
+          </details>
+        ))}
+
+        <h2>Projects</h2>
+        {site.projects.map((p) => (
+          <div className="proj" key={p.title}>
+            <div>
+              <b>{p.href ? <a href={p.href}>{p.title}</a> : p.title}</b>
+              <p>{p.text}</p>
+            </div>
+            {p.href ? (
+              <a className="tag" href={p.href}>
+                {p.tag}
+              </a>
+            ) : (
+              <span className="tag on">{p.tag}</span>
+            )}
+          </div>
+        ))}
+
+        <h2>Education</h2>
+        <TimelineRows rows={site.education} />
+
+        <h2>Links</h2>
+        <div className="links">
+          {links.map((l) => (
+            <a className="lk" href={l.href} key={l.title}>
+              <div className="logo" aria-hidden="true">
+                {l.icon}
+              </div>
+              <div className="who">
+                <b>{l.title}</b>
+                <span>{l.sub}</span>
+              </div>
+              <span className="ar">↗</span>
+            </a>
+          ))}
+        </div>
+
+        <footer>
+          <span>Built with Next.js. The sea is drawn live, dot by dot.</span>
+          <span>© {new Date().getFullYear()}</span>
+        </footer>
+      </main>
+
+      <SeaCanvas
+        kind="deep"
+        className="deep"
+        label="Dotted underwater scene: kelp sways on a sandy seabed while small fish and jellyfish swim past and bubbles rise"
+      />
+    </>
   );
 }
