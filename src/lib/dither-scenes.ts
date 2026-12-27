@@ -175,21 +175,22 @@ function sky(cv: HTMLCanvasElement, getInk: () => RGB, isDay: () => boolean) {
     }
     return v;
   };
-  // night: the lamp turns once every 14 seconds. Seen from the shore, its light is a cone that
+  // night: the lamp turns once every 14 seconds. Seen from the shore, its light is a slim beam that
   // sweeps out to one side, swings past us as a flash, then sweeps out to the other side.
   const beam = (put: Put, t: number, dw: number, dh: number) => {
     const ph = t * 0.45, out = Math.cos(ph), near = Math.sin(ph), dir = out < 0 ? -1 : 1, side = Math.abs(out);
-    const L = dw * 0.56 * side, open = 0.15 + 0.1 * Math.max(0, near) ** 2, power = 0.8 + 0.2 * near, lamp = dh * 0.008;
+    // a lighthouse lens gathers the light into a nearly parallel beam: it leaves as wide as the lamp room and hardly spreads
+    const L = Math.min(dw * 0.36, dh * 1.1) * side, open = 0.055 + 0.02 * Math.max(0, near) ** 2, power = 0.85 + 0.15 * near, lamp = dh * 0.017;
     const y0 = Math.floor(S.Ly * R), reach = Math.ceil((lamp + L * open) * R);
     for (let i = 2; i < L * R; i++) {
       const a = i / R, k = a / L, half = lamp + a * open, x = Math.round((S.Lx + dir * a) * R);
-      const fade = (1 - k) ** 1.1 * Math.min(1, side * 2.5) * power;
+      const fade = Math.exp(-1.5 * k) * (1 - k) ** 0.8 * Math.min(1, side * 2.5) * power;
       for (let j = -reach; j <= reach; j++) {
         const q = Math.abs(y0 + j + 0.5 - (S.Ly + a * 0.02) * R) / R / half;
         if (q >= 1 || (y0 + j) / R > S.hy) continue;
         // bright core with a soft edge, and a little haze drifting through the light
         const haze = 0.9 + 0.1 * Math.sin(a * 0.22 - t * 0.9 + j * 0.12);
-        const v = fade * haze * (0.4 * (1 - q ** 4) + 0.3 * Math.exp(-q * q * 7) * (1 - k) + 0.6 * Math.exp(-a / (dh * 0.16)));
+        const v = fade * haze * (0.6 * (1 - q * q) + 0.4 * Math.exp(-q * q * 6) + 0.45 * Math.exp(-a / (dh * 0.13)));
         if (v > grain(x, y0 + j)) put(x / R, (y0 + j) / R);
       }
     }
