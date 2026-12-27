@@ -1,4 +1,5 @@
-// Dotted (ordered-dither) canvas scenes: a night sea with a lighthouse, and an underwater seabed.
+// Dotted (ordered-dither) canvas scenes: a sea with a lighthouse (night in dark mode, day in light mode)
+// and an underwater seabed.
 // Plain canvas 2D, no libraries. Each scene: a static base layer baked once per resize,
 // a moving field evaluated at half resolution, then sprites drawn on top.
 
@@ -18,6 +19,9 @@ const hash = (x: number, y: number) => {
   const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
   return v - Math.floor(v);
 };
+
+// dot grid mixed with fixed grain, so soft light fades out gently instead of stopping at a hard line
+const grain = (x: number, y: number) => 0.86 * BAY[(x & 3) + ((y & 3) << 2)] + 0.14 * hash(x, y);
 
 function makeRenderer(cv: HTMLCanvasElement, setup: Setup, field: Field, sprites: Sprites, getInk: () => RGB) {
   const cx = cv.getContext("2d")!;
@@ -101,20 +105,22 @@ function makeRenderer(cv: HTMLCanvasElement, setup: Setup, field: Field, sprites
   };
   document.addEventListener("visibilitychange", onVis);
   return {
-    repaint: () => { paint(); render(); },
+    // Theme changed: new dot colour, and day/night may have switched, so rebuild the static layer too.
+    repaint: size,
     destroy: () => { stop(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); },
   };
 }
 
-/* ---------- top: night sea with a lighthouse ---------- */
-function sky(cv: HTMLCanvasElement, getInk: () => RGB) {
-  const S = { hy: 0, mx: 0, mr: 0, Lx: 0, Ly: 0, stars: [] as [number, number, number, boolean][], ss: null as null | { x: number; y: number; t0: number } };
+/* ---------- top: sea with a lighthouse. Night: moon, stars, beam. Day: sun, clouds, seagulls, lamp off ---------- */
+function sky(cv: HTMLCanvasElement, getInk: () => RGB, isDay: () => boolean) {
+  const S = { day: false, hy: 0, mx: 0, my: 0, mr: 0, Lx: 0, Ly: 0, stars: [] as [number, number, number, boolean][], ss: null as null | { x: number; y: number; t0: number } };
   const setup: Setup = (dw, dh, st) => {
     const hy = dh * 0.64, mx = dw * 0.8, my = dh * 0.27, mr = Math.max(8, dh * 0.12), lx = Math.max(26, dw * 0.16);
     const yt = dh * 0.26, yb = hy - dh * 0.05, lt = yt - dh * 0.075;
     const craters = [[-0.35, -0.2, 0.22], [0.25, 0.3, 0.18], [0.1, -0.45, 0.12], [-0.1, 0.45, 0.1]];
-    Object.assign(S, { hy, mx, mr, Lx: lx, Ly: yt - dh * 0.045, stars: [], ss: null });
-    for (let k = 0; k < Math.round((dw * dh) / 420); k++) {
+    const day = isDay();
+    Object.assign(S, { day, hy, mx, my, mr, Lx: lx, Ly: yt - dh * 0.045, stars: [], ss: null });
+    for (let k = 0; !day && k < Math.round((dw * dh) / 420); k++) {
       const x = hash(k, 1) * dw, y = hash(k, 2) * hy * 0.94;
       if (Math.hypot(x - mx, y - my) > mr * 2.2) S.stars.push([x, y, hash(k, 3) * 6.28, hash(k, 4) > 0.88]);
     }
@@ -124,10 +130,15 @@ function sky(cv: HTMLCanvasElement, getInk: () => RGB) {
       if (y < hy) {
         v = 0.004 + 0.035 * (y / hy) ** 6;
         const dm = Math.hypot(x - mx, y - my);
-        if (dm < mr) {
+        if (day) {
+          const q = dm / mr;
+          if (q < 1) {
+            v = 0.02 + 0.2 * Math.max(0, (q - 0.55) / 0.45) ** 2;
+          }
+        } else if (dm < mr) {
           v = 0.95 - 0.3 * Math.max(0, (x - mx) / mr + 0.2);
           for (const c of craters) if (Math.hypot((x - mx) / mr - c[0], (y - my) / mr - c[1]) < c[2]) v -= 0.32;
-        } else v += 0.3 * Math.exp(-(dm - mr) / (mr * 0.32));
+        } else v += 0.2 * Math.exp(-(dm - mr) / (mr * 0.13)) * (0.7 + 0.6 * hash(x, y)); // thin glow, so the moon keeps a crisp edge
       } else v = 0;
       const rw = dw * 0.1, rx = (x - lx) / rw;
       if (Math.abs(rx) < 1) {
@@ -137,7 +148,7 @@ function sky(cv: HTMLCanvasElement, getInk: () => RGB) {
       const f = (y - yt) / (yb - yt), dx = x - lx, hw = dw * 0.0085 + dw * 0.006 * Math.max(0, f);
       if (f >= 0 && f < 1 && Math.abs(dx) < hw) { v = (Math.floor(f * 6) % 2 ? 0.3 : 0.92) * (0.78 + 0.32 * (-dx / hw)); st.land = true; }
       if (y >= yt - 1 && y < yt + 1 && Math.abs(dx) < dw * 0.0085 + 2.5) { v = 0.8; st.land = true; }
-      if (y >= lt && y < yt - 1 && Math.abs(dx) < dw * 0.007) { v = Math.abs(dx) < dw * 0.007 - 1 && y > lt + 1 ? 1 : 0.7; st.land = true; }
+      if (y >= lt && y < yt - 1 && Math.abs(dx) < dw * 0.007) { v = Math.abs(dx) < dw * 0.007 - 1 && y > lt + 1 ? (day ? 0.05 : 1) : day ? 0.9 : 0.7; st.land = true; }
       if (y >= lt - dh * 0.04 && y < lt) {
         const w = (dw * 0.009 * (y - (lt - dh * 0.04))) / (dh * 0.04);
         if (Math.abs(dx) < w + 0.5) { v = 0.6; st.land = true; }
@@ -152,18 +163,94 @@ function sky(cv: HTMLCanvasElement, getInk: () => RGB) {
       const c = Math.sin(x * 0.085 * (1.3 - d * 0.7) + t * 1.05 + 30 * Math.sqrt(d) + 1.5 * Math.sin(x * 0.012 + t * 0.33));
       if (c > 0.8) v += (c - 0.8) * 3 * (0.22 + d * 0.55);
       const ax = Math.abs(x - S.mx), w = dw * 0.022 * (0.5 + d * 1.6);
-      if (ax < w * 2.4) v += 0.62 * Math.exp(-(ax * ax) / (w * w)) * (0.45 + 0.55 * Math.sin(y * 2.1 + t * 2.3 + x * 0.55));
+      if (ax < w * 2.4) v += (S.day ? 0.4 : 0.62) * Math.exp(-(ax * ax) / (w * w)) * (0.45 + 0.55 * Math.sin(y * 2.1 + t * 2.3 + x * 0.55));
     }
-    const ph = t * 0.45, dir = Math.cos(ph), dx = x - S.Lx, dy = y - S.Ly, along = dx * (dir < 0 ? -1 : 1), Lb = dw * 0.4 * Math.abs(dir);
-    if (along > 0 && along < Lb) {
-      const sp = Math.abs(dy) / (along * 0.055 + 1.4);
-      if (sp < 1) v += 0.34 * (1 - sp) ** 1.5 * (1 - along / Lb) ** 0.8 * (y < S.hy ? 1 : 0.5);
+    if (S.day) {
+      // glow around the sun, with soft slowly turning rays
+      const dx = x - S.mx, dy = y - S.my, q = Math.hypot(dx, dy) / S.mr;
+      if (y < S.hy && q > 1 && q < 5) {
+        const a = Math.atan2(dy, dx), ray = Math.max(0, Math.sin(a * 12 + t * 0.12)) * 0.65 + Math.max(0, Math.sin(a * 7 - t * 0.08)) * 0.35;
+        v += 0.7 * Math.exp(-(q - 1) / 0.17) + 0.4 * ray * Math.exp(-(q - 1) / 0.62);
+      }
     }
-    const dl = Math.hypot(dx, dy);
-    if (dl < dh * 0.25) v += Math.exp(-dl / (dh * 0.03)) * (0.35 + 0.9 * Math.max(0, Math.sin(ph)) ** 10);
     return v;
   };
-  const sprites: Sprites = (put, _clr, t, dw, dh) => {
+  // night: the lamp turns once every 14 seconds. Seen from the shore, its light is a cone that
+  // sweeps out to one side, swings past us as a flash, then sweeps out to the other side.
+  const beam = (put: Put, t: number, dw: number, dh: number) => {
+    const ph = t * 0.45, out = Math.cos(ph), near = Math.sin(ph), dir = out < 0 ? -1 : 1, side = Math.abs(out);
+    const L = dw * 0.56 * side, open = 0.15 + 0.1 * Math.max(0, near) ** 2, power = 0.8 + 0.2 * near, lamp = dh * 0.008;
+    const y0 = Math.floor(S.Ly * R), reach = Math.ceil((lamp + L * open) * R);
+    for (let i = 2; i < L * R; i++) {
+      const a = i / R, k = a / L, half = lamp + a * open, x = Math.round((S.Lx + dir * a) * R);
+      const fade = (1 - k) ** 1.1 * Math.min(1, side * 2.5) * power;
+      for (let j = -reach; j <= reach; j++) {
+        const q = Math.abs(y0 + j + 0.5 - (S.Ly + a * 0.02) * R) / R / half;
+        if (q >= 1 || (y0 + j) / R > S.hy) continue;
+        // bright core with a soft edge, and a little haze drifting through the light
+        const haze = 0.9 + 0.1 * Math.sin(a * 0.22 - t * 0.9 + j * 0.12);
+        const v = fade * haze * (0.4 * (1 - q ** 4) + 0.3 * Math.exp(-q * q * 7) * (1 - k) + 0.6 * Math.exp(-a / (dh * 0.16)));
+        if (v > grain(x, y0 + j)) put(x / R, (y0 + j) / R);
+      }
+    }
+    // glow around the lamp, swelling into a flash as the light swings past us
+    const flash = Math.max(0, near) ** 14, g = dh * (0.02 + 0.02 * flash), n = Math.ceil(g * 3.2 * R), x0 = Math.floor(S.Lx * R);
+    for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) {
+      const d = Math.hypot(i, j) / R / g;
+      if ((0.5 + 0.45 * flash) * Math.exp(-d * 1.15) > grain(x0 + i, y0 + j)) put((x0 + i) / R, (y0 + j) / R);
+    }
+    const ray = dh * 0.12 * flash;
+    for (let k = 0; k < ray; k += s) for (const d of [-1, 1]) { put(S.Lx + d * k * 1.7, S.Ly, 1 - (k / ray) ** 2); put(S.Lx, S.Ly + d * k * 0.8, 1 - (k / ray) ** 2); }
+  };
+  const daySky = (put: Put, clr: Clr, t: number, dw: number, dh: number) => {
+    // clouds: round puffs on a flat base, drifting right
+    // x, y, radius, depth
+    const puffs = [[-15, -1, 3.4, 0], [-10.5, -3.2, 4.8, 1], [-4.5, -6.6, 6.2, 0], [2.5, -8, 6.6, 1], [8.5, -5, 5.6, 0], [13.5, -2.2, 4, 1], [17.5, -0.8, 2.6, 0], [-1, -3, 5.4, 3], [5.5, -2.6, 4.8, 4], [-7, -1.6, 4.2, 3], [11, -1, 3, 3]];
+    const clouds = [[0.1, 0.17, 1.05, 1.5], [0.52, 0.33, 0.8, 1.1], [0.86, 0.12, 0.6, 0.8]];
+    const wide = dw + 60, lampTop = dh * 0.185, roof = dh * 0.04;
+    // the lighthouse stands in front of the clouds
+    const tower = (x: number, y: number) => {
+      const dx = Math.abs(x - S.Lx);
+      if (y < lampTop) return y > lampTop - roof && dx < (dw * 0.009 * (y - lampTop + roof)) / roof + 0.9;
+      return dx < (Math.abs(y - dh * 0.26) < 1.4 ? dw * 0.0085 + 2.9 : dw * 0.0085 + 0.4);
+    };
+    for (const [px, py, k, sp] of clouds) {
+      const z = k * Math.max(0.75, dh / 110), ox = Math.round((((px * wide + t * sp) % wide) - 30) * R) / R, oy = Math.round(dh * py * R) / R;
+      for (let j = Math.floor(-16 * z * R); j <= 3 * z * R; j++) for (let i = Math.floor(-20 * z * R); i <= 21 * z * R; i++) {
+        const x = i / R / z, y = j / R / z;
+        const floor = 1.7 + 0.5 * Math.sin(x * 0.9) + 0.4 * Math.sin(x * 2.1 + 1);
+        if (y > floor) continue;
+        let top = -1, nx = 0, ny = 0, rim = 0;
+        for (const q of puffs) {
+          const ax = (x - q[0]) / q[2], ay = (y - q[1]) / q[2], d2 = ax * ax + ay * ay;
+          if (d2 >= 1) continue;
+          const h = Math.sqrt(1 - d2) * q[2] + q[3];
+          if (h > top) { top = h; nx = ax; ny = ay; rim = d2; }
+        }
+        if (top < 0 || tower(ox + i / R, oy + j / R)) continue;
+        // lit from the upper right, where the sun is; shadow gathers underneath and between puffs
+        const lit = nx * 0.45 - ny * 0.75 + Math.sqrt(1 - rim) * 0.5;
+        let v = 0.62 * Math.max(0, 0.62 - lit) ** 1.25 + 0.26 * Math.max(0, (y + 4.5) / 6.5) ** 1.5 + (rim > 0.84 ? 0.3 : 0);
+        if (y > floor - 0.7) v = 0.5;
+        if (v > BAY[(i & 3) + ((j & 3) << 2)]) put(ox + i / R, oy + j / R); else clr(ox + i / R, oy + j / R);
+      }
+    }
+    // seagulls: a loose flock crossing the sky, and two circling the lighthouse
+    const gull = (x: number, y: number, z: number, ph: number) => {
+      const beat = Math.sin(t * 0.7 + ph * 2) > -0.2 ? Math.sin(t * 7 + ph) : 0.25; // flap, then glide
+      for (let u = 0; u <= 1; u += 0.05) {
+        const wy = y - (1.1 + 1.5 * beat) * z * Math.sin(u * 2.5) + u * 0.7 * z;
+        for (const d of [-1, 1]) { put(x + d * u * 5 * z, wy); if (u < 0.7) put(x + d * u * 5 * z, wy + s); }
+      }
+      put(x, y + 2 * s);
+    };
+    const lane = dw + 80, fx = ((t * 7 + lane * 0.45) % lane) - 40, fy = dh * 0.5 + Math.sin(t * 0.4) * 3;
+    [[0, 0, 1.35], [-15, -6, 1.15], [-16, 6, 1.1], [-30, -10, 0.95], [-33, 8, 0.9]].forEach(([gx, gy, z], i) => gull(fx + gx, fy + gy + Math.sin(t * 0.9 + i) * 1.2, z, i * 1.7));
+    for (let i = 0; i < 2; i++) { const a = t * 0.35 + i * 2.6; gull(S.Lx + Math.cos(a) * dw * 0.075, S.Ly - dh * 0.06 + Math.sin(a) * dh * 0.06, 0.85, i * 2.3 + 5); }
+  };
+  const sprites: Sprites = (put, clr, t, dw, dh) => {
+    if (S.day) daySky(put, clr, t, dw, dh);
+    else beam(put, t, dw, dh);
     for (const p of S.stars) {
       const tw = 0.5 + 0.5 * Math.sin(t * 1.3 + p[2]);
       if (tw < 0.3) continue;
@@ -201,7 +288,8 @@ function sky(cv: HTMLCanvasElement, getInk: () => RGB) {
       for (let c = -10; c <= 12; c += st * 2) P(c, 4.6 + Math.sin(t * 3 + c * 0.8 + ph) * 0.45, 0.55);
       for (let k = 0; k < 16; k += st) P(-10.5 - k, 3 + Math.sin(k * 0.8 - t * 4 + ph) * 0.35, 0.6 * (1 - k / 16));
     }
-    // shooting star
+    // shooting star (night only)
+    if (S.day) return;
     if (!S.ss && hash(Math.floor(t * 10), 7) < 0.006) S.ss = { x: hash(t, 1) * dw * 0.6, y: hash(t, 2) * S.hy * 0.35, t0: t };
     if (S.ss) {
       const k = (t - S.ss.t0) * 70;
@@ -298,6 +386,6 @@ function deep(cv: HTMLCanvasElement, getInk: () => RGB) {
   return makeRenderer(cv, setup, field, sprites, getInk);
 }
 
-export function createScene(cv: HTMLCanvasElement, kind: SceneKind, getInk: () => RGB) {
-  return kind === "sky" ? sky(cv, getInk) : deep(cv, getInk);
+export function createScene(cv: HTMLCanvasElement, kind: SceneKind, getInk: () => RGB, isDay: () => boolean) {
+  return kind === "sky" ? sky(cv, getInk, isDay) : deep(cv, getInk);
 }

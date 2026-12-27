@@ -82,7 +82,7 @@ export const site = {
     },
     {
       title: "Doc Bot",
-      text: 'A RAG chatbot with hybrid search (pgvector + full-text), clickable citations and an honest "I don\'t know". About $0.0006 per question.',
+      text: 'A RAG chatbot with hybrid search (pgvector + full-text), clickable citations and an honest “I don’t know”. About $0.0006 per question.',
       tag: "GitHub ↗",
       href: "https://github.com/aqeell7/doc-bot",
     },
