@@ -51,6 +51,24 @@ const TimelineRows = ({ rows }: { rows: typeof site.experience }) => (
   </>
 );
 
+// drawn as SVG because Windows shows the flag emoji as the letters "IN"
+function IndiaFlag() {
+  return (
+    <svg className="flag" viewBox="0 0 90 60" role="img" aria-label="India">
+      <rect width="90" height="60" fill="#fff" />
+      <rect width="90" height="20" fill="#ff9933" />
+      <rect y="40" width="90" height="20" fill="#138808" />
+      <g fill="none" stroke="#000080">
+        <circle cx="45" cy="30" r="8" strokeWidth="1.6" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <path key={i} d="M45 22v16" strokeWidth="0.7" transform={`rotate(${i * 15} 45 30)`} />
+        ))}
+      </g>
+      <circle cx="45" cy="30" r="1.8" fill="#000080" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const links = [
     { href: `mailto:${site.email}`, icon: <Mail w={1.6} />, title: "Email", sub: site.email },
@@ -73,14 +91,20 @@ export default function Home() {
       <SeaCanvas
         kind="sky"
         className="sky"
-        label="Dotted night-sea illustration: a lighthouse on a rock sweeps its beam, the moon glows and reflects on the waves, stars twinkle and a small sailboat crosses"
+        label="Dotted sea illustration with a lighthouse and sailboats: a sunny day with clouds and seagulls in light mode, a moonlit night with stars and a lighthouse beam in dark mode"
       />
 
       <main className="col">
         <div className="top">
           <div>
-            <h1 className="serif">{site.name}</h1>
-            <p>{site.role}</p>
+            <h1>{site.name}</h1>
+            <p>
+              {site.role.slice(0, site.role.lastIndexOf(" "))}{" "}
+              <span className="keep">
+                {site.role.split(" ").pop()}
+                <IndiaFlag />
+              </span>
+            </p>
           </div>
           <div className="icons">
             <a className="ib" href={site.resume} aria-label="Download resume">
@@ -93,11 +117,14 @@ export default function Home() {
         <div className="intro">
           <p>
             I trained as a mechanical engineer and now build software the same way: carefully, from the foundation up.
-            I&apos;m a full-stack developer at{" "}
-            <span className="chip">
-              <b>D</b>Dhanutek
-            </span>
-            , building web products end to end, from databases and payments to the screens people use.
+            I’m a full-stack developer at{" "}
+            <span className="keep">
+              <span className="chip">
+                <b>D</b>Dhanutek
+              </span>
+              ,
+            </span>{" "}
+            building web products end to end, from databases and payments to the screens people use.
           </p>
           <p>
             I also build{" "}
@@ -106,13 +133,16 @@ export default function Home() {
               Power Platform
             </span>{" "}
             portals and, lately,{" "}
-            <span className="chip">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />
-              </svg>
-              LLM features
-            </span>
-            . Say hello by{" "}
+            <span className="keep">
+              <span className="chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />
+                </svg>
+                LLM features
+              </span>
+              .
+            </span>{" "}
+            Say hello by{" "}
             <a className="chip" href={`mailto:${site.email}`}>
               <Mail />
               email
@@ -122,10 +152,12 @@ export default function Home() {
               GitHub
             </a>{" "}
             and{" "}
-            <a className="chip" href={site.linkedin}>
-              LinkedIn
-            </a>
-            .
+            <span className="keep">
+              <a className="chip" href={site.linkedin}>
+                LinkedIn
+              </a>
+              .
+            </span>
           </p>
         </div>
 
@@ -148,7 +180,7 @@ export default function Home() {
                 {c.title}
                 <small>{c.sub}</small>
               </b>
-              <span className="n serif">
+              <span className="n">
                 {c.stat}
                 <i>{c.statLabel}</i>
               </span>
