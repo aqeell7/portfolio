@@ -7,7 +7,7 @@ export const site = {
   github: "https://github.com/aqeell7",
   linkedin: "https://www.linkedin.com/in/aqeel-ahmed-b97a97246",
   resume: "/Aqeel_Ahmed_FullStack_Dev.pdf",
-  now: "Building a release-note agent to go deep on AI agents: tool use, ReAct loops and MCP.",
+  now: "Improving my two AI projects: better evals, tracing, and agents that ask a person before they act.",
 
   // Company logos: put the image in public/logos/ named after logoFile (e.g. dhanutek.png).
   // Until the file exists, the letter in "logo" is shown.
@@ -66,7 +66,7 @@ export const site = {
       statLabel: "organization types",
       points: [
         "Role-gated onboarding with a separate form and access level for each organization type.",
-        "Config-driven profile scoring, so staff can add scored fields without code.",
+        "Config-driven profile scoring, so staff can add fields without code.",
         "Installable mobile app (PWA) from the same codebase, with automated event invitations, job and message boards, and support tickets.",
       ],
       stack: "Power Pages · Dataverse · Power Automate",
@@ -76,14 +76,14 @@ export const site = {
   projects: [
     {
       title: "Release-Note Agent",
-      text: "Reads code changes and writes release notes. I built it four ways (plain loop, ReAct, plan-and-execute, AI SDK) and measured ReAct at 2.8× the cost and 1.7× the time of the plain loop.",
-      tag: "In progress · GitHub ↗",
+      text: "Reads real GitHub commits through its own MCP server and writes release notes. A LangGraph version waits for human approval. Of four agent patterns I compared, ReAct cost 2.8× a plain loop.",
+      tag: "Dec 2026 · GitHub ↗",
       href: "https://github.com/aqeell7/release-note-agent",
     },
     {
       title: "Doc Bot",
-      text: 'A RAG chatbot with hybrid search (pgvector + full-text), clickable citations and an honest “I don’t know”. About $0.0006 per question.',
-      tag: "GitHub ↗",
+      text: 'A RAG chatbot with hybrid search (pgvector + full-text), clickable citations and an honest “I don’t know”. Reranking raised its score from 85% to 90% on 20 test questions, with Langfuse tracing.',
+      tag: "Nov 2026 · GitHub ↗",
       href: "https://github.com/aqeell7/doc-bot",
     },
   ],
